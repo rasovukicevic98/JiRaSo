@@ -1,0 +1,41 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <OpenApiGenerateDocuments>true</OpenApiGenerateDocuments>
+    <OpenApiGenerateDocumentsOnBuild>true</OpenApiGenerateDocumentsOnBuild>
+    <OpenApiDocumentsDirectory>$(MSBuildProjectDirectory)\..\openapi</OpenApiDocumentsDirectory>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.AspNetCore.Authentication.JwtBearer" Version="10.0.9" />
+    <PackageReference Include="Microsoft.AspNetCore.OpenApi" Version="10.0.9" />
+    <PackageReference Include="Microsoft.EntityFrameworkCore.Design" Version="10.0.9">
+      <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
+      <PrivateAssets>all</PrivateAssets>
+    </PackageReference>
+    <PackageReference Include="Microsoft.Extensions.ApiDescription.Server" Version="10.0.9">
+      <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
+      <PrivateAssets>all</PrivateAssets>
+    </PackageReference>
+    <PackageReference Include="Microsoft.OpenApi" Version="2.10.0" />
+    <PackageReference Include="Swashbuckle.AspNetCore.SwaggerUI" Version="10.2.3" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\JiRaso.Application\JiRaso.Application.csproj" />
+    <ProjectReference Include="..\JiRaso.Infrastructure\JiRaso.Infrastructure.csproj" />
+  </ItemGroup>
+
+  <!-- GenerateOpenApiDocuments emits {ProjectName}*.json; the spec must live at backend/openapi/openapi.json -->
+  <Target Name="RenameGeneratedOpenApiDocument" AfterTargets="GenerateOpenApiDocuments">
+    <ItemGroup>
+      <_GeneratedOpenApiFile Include="$(OpenApiDocumentsDirectory)\$(MSBuildProjectName)*.json" />
+    </ItemGroup>
+    <Copy SourceFiles="@(_GeneratedOpenApiFile)" DestinationFiles="$(OpenApiDocumentsDirectory)\openapi.json" Condition="'@(_GeneratedOpenApiFile)' != ''" />
+    <Delete Files="@(_GeneratedOpenApiFile)" />
+  </Target>
+
+</Project>

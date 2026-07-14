@@ -1,0 +1,8 @@
+<Solution>
+  <Folder Name="/backend/">
+    <Project Path="backend/JiRaso.Api/JiRaso.Api.csproj" />
+    <Project Path="backend/JiRaso.Application/JiRaso.Application.csproj" />
+    <Project Path="backend/JiRaso.Domain/JiRaso.Domain.csproj" />
+    <Project Path="backend/JiRaso.Infrastructure/JiRaso.Infrastructure.csproj" />
+  </Folder>
+</Solution>

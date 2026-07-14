@@ -1,0 +1,15 @@
+using FluentValidation;
+
+namespace JiRaso.Application.Teams.CreateTeam;
+
+public class CreateTeamCommandValidator : AbstractValidator<CreateTeamCommand>
+{
+    public CreateTeamCommandValidator()
+    {
+        RuleFor(x => x.Name)
+            .Must(name => !string.IsNullOrWhiteSpace(name))
+            .WithMessage("Team name is required.")
+            .MaximumLength(200)
+            .WithMessage("Team name must not exceed 200 characters.");
+    }
+}

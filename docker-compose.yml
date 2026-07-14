@@ -1,0 +1,56 @@
+services:
+  postgres:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_DB: jiraso
+      POSTGRES_USER: jiraso
+      POSTGRES_PASSWORD: jiraso
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U jiraso -d jiraso"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  backend:
+    build:
+      context: .
+      dockerfile: backend/JiRaso.Api/Dockerfile
+    ports:
+      - "8080:8080"
+    environment:
+      ASPNETCORE_ENVIRONMENT: Development
+      RUN_MIGRATIONS: "true"
+      ConnectionStrings__Default: "Host=postgres;Port=5432;Database=jiraso;Username=jiraso;Password=jiraso"
+      Jwt__Issuer: JiRaso
+      Jwt__Audience: JiRaso
+      Jwt__Key: "dev-only-change-me-min-32-chars-long!!"
+      Jwt__ExpiryMinutes: "480"
+      Smtp__Host: relay1.dataart.com
+      Smtp__Port: "25"
+      Smtp__From: jiraso-noreply@dataart.com
+      Smtp__EnableSsl: "false"
+      App__FrontendBaseUrl: http://localhost:5173
+      # 5173 = dockerized FE (nginx), 5174 = local `npm run dev` FE
+      Cors__AllowedOrigins: "http://localhost:5173,http://localhost:5174"
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+  frontend:
+    build:
+      context: "../JiRaso FE"
+      args:
+        # Browser runs on the host, so it must call the backend's published
+        # host port - not the compose-internal "backend" hostname.
+        VITE_API_URL: http://localhost:8080
+    ports:
+      - "5173:80"
+    depends_on:
+      - backend
+
+volumes:
+  pgdata:

@@ -1,0 +1,11 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "jiraso-fe",
+      "runtimeExecutable": "C:\\Users\\rvukicevic\\source\\repos\\JiRaso\\.claude\\start-fe.cmd",
+      "runtimeArgs": [],
+      "port": 5174
+    }
+  ]
+}
